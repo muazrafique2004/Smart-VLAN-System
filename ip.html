@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel">
+    <h2>Check IP settings</h2>
+    <p class="note">Yeh sirf check karta hai, kuch save nahi karta.</p>
+    <form method="post" class="fields">
+        <label>VLAN
+            <select name="vlan_id" required>
+                {% for v in vlans %}
+                <option value="{{ v.vlan_id }}"
+                    {{ 'selected' if form.vlan_id|int == v.vlan_id }}>
+                    VLAN {{ v.vlan_id }} - {{ v.name }}</option>
+                {% endfor %}
+            </select></label>
+        <label>IP address
+            <input name="ip_address" value="{{ form.ip_address }}" required></label>
+        <label>Subnet mask
+            <input name="subnet_mask" value="{{ form.subnet_mask }}"
+                   placeholder="khali = auto"></label>
+        <label>Gateway
+            <input name="gateway" value="{{ form.gateway }}"
+                   placeholder="khali = auto"></label>
+        <button>Check</button>
+    </form>
+    {% if result %}
+        <p class="message {{ 'success' if result[0] else 'error' }}">{{ result[1] }}</p>
+    {% endif %}
+</section>
+
+<section class="panel table-wrap">
+    <h2>VLAN subnets</h2>
+    <table>
+        <tr><th>VLAN</th><th>Department</th><th>Network</th><th>Mask</th>
+            <th>Gateway</th><th>Usable</th><th>Used</th><th>Free</th></tr>
+        {% for s in summary %}
+        <tr><td>{{ s.vlan_id }}</td><td>{{ s.name }}</td><td>{{ s.network }}</td>
+            <td>{{ s.mask }}</td><td>{{ s.gateway }}</td><td>{{ s.usable }}</td>
+            <td>{{ s.used }}</td><td>{{ s.free }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+
+<section class="panel table-wrap">
+    <h2>IP assignments</h2>
+    <table>
+        <tr><th>Device</th><th>VLAN</th><th>IP address</th>
+            <th>Subnet mask</th><th>Gateway</th></tr>
+        {% for d in devices %}
+        <tr><td>{{ d.name }}</td><td>{{ d.vlan_id }}</td><td>{{ d.ip_address }}</td>
+            <td>{{ d.subnet_mask }}</td><td>{{ d.gateway }}</td></tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

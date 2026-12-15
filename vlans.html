@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="message {{ category }}">{{ message }}</p>
+{% endfor %}
+
+<section class="panel">
+    <h2>{{ "Edit VLAN" if edit_id else "Add VLAN" }}</h2>
+    <form method="post" class="fields">
+        <label>VLAN ID
+            <input type="number" name="vlan_id" min="2" max="1001"
+                   value="{{ form.vlan_id }}" required></label>
+        <label>Department
+            <input name="name" value="{{ form.name }}" required></label>
+        <label>Network
+            <input name="network" value="{{ form.network }}"
+                   placeholder="192.168.40.0/24" required></label>
+        <button>Save VLAN</button>
+        {% if edit_id %}<a href="{{ url_for('pages.vlans') }}">Cancel</a>{% endif %}
+    </form>
+</section>
+
+<section class="panel table-wrap">
+    <table>
+        <tr><th>VLAN ID</th><th>Department</th><th>Network</th>
+            <th>Gateway</th><th>Devices</th><th>Actions</th></tr>
+        {% for v in vlans %}
+        <tr>
+            <td>{{ v.vlan_id }}</td><td>{{ v.name }}</td><td>{{ v.network }}</td>
+            <td>{{ v.gateway }}</td><td>{{ v.devices }}</td>
+            <td>
+                <a href="{{ url_for('pages.vlans', edit=v.vlan_id) }}">Edit</a>
+                <form method="post" class="inline"
+                      action="{{ url_for('pages.remove_vlan', vlan_id=v.vlan_id) }}"
+                      onsubmit="return confirm('VLAN delete karein?')">
+                    <button class="danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}

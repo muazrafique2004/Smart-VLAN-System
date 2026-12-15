@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% for category, message in get_flashed_messages(with_categories=true) %}
+    <p class="message {{ category }}">{{ message }}</p>
+{% endfor %}
+
+<section class="panel">
+    <h2>{{ "Edit device" if edit_id else "Add device" }}</h2>
+    <form method="post" class="fields">
+        <label>Device name
+            <input name="name" value="{{ form.name }}"
+                   placeholder="Students-PC3" required></label>
+        <label>VLAN
+            <select name="vlan_id" required>
+                {% for v in vlans %}
+                <option value="{{ v.vlan_id }}"
+                    {{ 'selected' if form.vlan_id|int == v.vlan_id }}>
+                    VLAN {{ v.vlan_id }} - {{ v.name }}</option>
+                {% endfor %}
+            </select></label>
+        <label>IP address
+            <input name="ip_address" value="{{ form.ip_address }}"
+                   placeholder="192.168.10.30" required></label>
+        <label>Subnet mask
+            <input name="subnet_mask" value="{{ form.subnet_mask }}"
+                   placeholder="khali = auto"></label>
+        <label>Gateway
+            <input name="gateway" value="{{ form.gateway }}"
+                   placeholder="khali = auto"></label>
+        <button>Save device</button>
+        {% if edit_id %}<a href="{{ url_for('pages.devices') }}">Cancel</a>{% endif %}
+    </form>
+</section>
+
+<section class="panel table-wrap">
+    <table>
+        <tr><th>Device</th><th>Department</th><th>VLAN</th><th>IP address</th>
+            <th>Subnet mask</th><th>Gateway</th><th>Actions</th></tr>
+        {% for d in devices %}
+        <tr>
+            <td>{{ d.name }}</td><td>{{ d.department }}</td><td>{{ d.vlan_id }}</td>
+            <td>{{ d.ip_address }}</td><td>{{ d.subnet_mask }}</td>
+            <td>{{ d.gateway }}</td>
+            <td>
+                <a href="{{ url_for('pages.devices', edit=d.id) }}">Edit</a>
+                <form method="post" class="inline"
+                      action="{{ url_for('pages.remove_device', device_id=d.id) }}"
+                      onsubmit="return confirm('Device delete karein?')">
+                    <button class="danger">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</section>
+{% endblock %}
